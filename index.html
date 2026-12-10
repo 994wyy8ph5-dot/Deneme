@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İstanbul Akıllı Doğal Gaz Kademe Takibi</title>
+    <style>
+        /* --- AÇIK MOD RENKLERİ --- */
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
+            --stat-bg: #f8fafc;
+            --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+        }
+
+        /* --- KOYU MOD RENKLERİ --- */
+        [data-theme="dark"], @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --primary: #60a5fa;
+                --primary-dark: #93c5fd;
+                --success: #34d399;
+                --warning: #fbbf24;
+                --danger: #f87171;
+                --bg-color: #0f172a;
+                --card-bg: #1e293b;
+                --text-main: #f8fafc;
+                --text-muted: #94a3b8;
+                --border-color: #334155;
+                --input-bg: #0f172a;
+                --stat-bg: #111827;
+                --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+            }
+        }
+
+        [data-theme="dark"] {
+            --primary: #60a5fa;
+            --primary-dark: #93c5fd;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+            --stat-bg: #111827;
+            --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 14px;
+            line-height: 1.45;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 14px;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            width: 100%;
+        }
+
+        @media (min-width: 550px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 5px;
+            color: var(--text-main);
+        }
+
+        input {
+            display: flex;
+            align-items: center;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 46px;
+            padding: 0 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            box-sizing: border-box;
+            line-height: normal;
+        }
+
+        input[type="date"] {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            text-align: left;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .info-text {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-group {
+            display: flex;
+            margin-top: 16px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 550px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 800px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-box {
+            background: var(--stat-bg);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            margin: 0 0 6px 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-box .value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            word-break: break-all;
+        }
+
+        .progress-section {
+            margin-bottom: 18px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .progress-container {
+            background: var(--border-color);
+            border-radius: 99px;
+            height: 14px;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
+            border-radius: 99px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .status-safe {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .aylik-detay-box {
+            background: var(--stat-bg);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-size: 0.875rem;
+            line-height: 1.7;
+            overflow-x: auto;
+        }
+
+        .rule-note {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            border-top: 1px solid rgba(59, 130, 246, 0.2);
+            border-right: 1px solid rgba(59, 130, 246, 0.2);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* --- POP-UP UYARI MODALI --- */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .popup-modal {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            transform: scale(0.95) translateY(8px);
+            transition: transform 0.25s ease;
+            text-align: center;
+        }
+
+        .popup-overlay.active .popup-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .popup-icon {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 14px auto;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            background: rgba(245, 158, 11, 0.16);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .popup-icon.over {
+            background: rgba(239, 68, 68, 0.16);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .popup-title {
+            margin: 0 0 8px 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .popup-desc {
+            margin: 0 0 16px 0;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .popup-stats {
+            background: var(--stat-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        .popup-stats div {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+
+        .popup-close-btn {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>İstanbul Doğal Gaz Takibi</h1>
+    <p class="subtitle">BOTAŞ Kademeli Fiyat Uygulaması (KFU) Simülatörü</p>
+
+    <!-- AYARLAR & GİRİŞ KARTI -->
+    <div class="card">
+        <h2>📊 Fatura ve Tüketim Bilgileri</h2>
+        <div class="form-grid">
+            <div class="input-group">
+                <label for="ilkOkumaTarihi">İlk Okuma Tarihi</label>
+                <input type="date" id="ilkOkumaTarihi" onchange="ilkTarihDegisti()">
+            </div>
+            <div class="input-group">
+                <label for="sonOkumaTarihi">Son Okuma Tarihi</label>
+                <input type="date" id="sonOkumaTarihi" onchange="sonTarihDegisti()">
+                <span class="info-text">Tarih seçtiğinizde otomatik +30 gün eklenir.</span>
+            </div>
+            <div class="input-group full-width">
+                <label for="toplamTuketimInput">Dönem Boyunca Toplam Harcanan (m³)</label>
+                <input type="text" inputmode="decimal" pattern="[0-9]*" id="toplamTuketimInput" placeholder="">
+                <span class="info-text">Sayaçtaki toplam tüketimi yazıp hesaplayabilirsiniz.</span>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button onclick="hesaplaVeGoster()">Hesapla ve Analiz Et</button>
+        </div>
+    </div>
+
+    <!-- SONUÇLAR KARTI -->
+    <div class="card" id="sonucKarti" style="display: none;">
+        <h2>🔍 Dönem Analizi ve Şeffaf Maliyet</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h3>Dönem / Süre</h3>
+                <div class="value" id="gecenGun">0 / 30 Gün</div>
+            </div>
+            <div class="stat-box">
+                <h3>Girilen Tüketim</h3>
+                <div class="value" id="toplamTuketim">0.00 m³</div>
+            </div>
+            <div class="stat-box">
+                <h3>Maks. Güvenli Tüketim</h3>
+                <div class="value" id="maksGuvenliTuketim">0.00 m³</div>
+            </div>
+            <div class="stat-box">
+                <h3>Tahmini Fatura</h3>
+                <div class="value" id="tahminiTutar">0.00 TL</div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <span>Genel Kademe Doluluk Oranı</span>
+                <span id="genelBasitGosterge">0.00 / 0.00 m³ (%0.0)</span>
+            </div>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <span>Günlük Tüketim Durumu (Harcanan / Hedef)</span>
+                <span id="gunlukBasitGosterge">0.00 / 0.00 m³ (%0.0)</span>
+            </div>
+            <div class="progress-container">
+                <div id="gunlukProgressBar" class="progress-bar" style="background-color: var(--primary);"></div>
+            </div>
+        </div>
+
+        <div id="durumMesaji"></div>
+        <div id="aylikDetaylar" class="aylik-detay-box"></div>
+        <div id="kuralNotu" class="rule-note"></div>
+    </div>
+</div>
+
+<!-- %90 GÜVENLİ TÜKETİM POP-UP UYARISI -->
+<div id="guvenliSinirPopup" class="popup-overlay" onclick="popupDisinaTiklandi(event)">
+    <div class="popup-modal" role="dialog" aria-modal="true" aria-labelledby="popupBaslik">
+        <div id="popupIkon" class="popup-icon">⚠️</div>
+        <h3 id="popupBaslik" class="popup-title">Güvenli Tüketim %90 Sınırına Ulaştı!</h3>
+        <p id="popupAciklama" class="popup-desc"></p>
+        <div class="popup-stats">
+            <div>
+                <span>Mevcut Tüketim:</span>
+                <strong id="popupMevcutTuketim">0.00 m³</strong>
+            </div>
+            <div>
+                <span>Maks. Güvenli Sınır:</span>
+                <strong id="popupMaksGuvenli">0.00 m³</strong>
+            </div>
+            <div>
+                <span>Güvenli Sınır Kullanımı:</span>
+                <strong id="popupOran">%0.0</strong>
+            </div>
+        </div>
+        <button class="popup-close-btn" onclick="popupKapat()">Tamam, Anladım</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        function applyTheme(e) {
+            if (e.matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        }
+        applyTheme(darkModeMediaQuery);
+        darkModeMediaQuery.addEventListener('change', applyTheme);
+    })();
+
+    // Kayar nokta (floating point) hatalarını güvenli şekilde düzeltmek için yardımcı fonksiyon.
+    // 2 ondalık basamağa yuvarlar (m³ ve TL için standart).
+    function yuvarla(num, basamak = 2) {
+        if (typeof num !== 'number' || isNaN(num)) return 0;
+        const carpan = Math.pow(10, basamak);
+        return Math.round((num + Number.EPSILON) * carpan) / carpan;
+    }
+
+    const varsayilanKotalar = {
+        1: 260.54, 2: 286.77, 3: 278.29, 4: 192.55, 
+        5: 119.96, 6: 45.45,  7: 31.10,  8: 26.72,  
+        9: 29.23,  10: 43.73, 11: 136.01, 12: 259.35
+    };
+
+    const ayGunSayilari = {
+        1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30,
+        7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31
+    };
+
+    const varsayilanFiyat1 = 18;
+    const varsayilanFiyat2 = 27;
+
+    window.onload = function() {
+        if(localStorage.getItem('ilkOkumaTarihi')) {
+            document.getElementById('ilkOkumaTarihi').value = localStorage.getItem('ilkOkumaTarihi');
+        }
+
+        if(localStorage.getItem('sonOkumaTarihi')) {
+            document.getElementById('sonOkumaTarihi').value = localStorage.getItem('sonOkumaTarihi');
+        }
+    };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            popupKapat();
+        }
+    });
+
+    function popupAc(toplamTuketim, maksimumGuvenliTuketim, guvenliOran) {
+        const overlay = document.getElementById('guvenliSinirPopup');
+        const ikon = document.getElementById('popupIkon');
+        const baslik = document.getElementById('popupBaslik');
+        const aciklama = document.getElementById('popupAciklama');
+
+        const oranMetni = `%${guvenliOran.toFixed(1)}`;
+        const asildiMi = guvenliOran > 100;
+
+        if (asildiMi) {
+            ikon.textContent = "🚨";
+            ikon.className = "popup-icon over";
+            baslik.textContent = "Maksimum Güvenli Tüketim Sınırı Aşıldı!";
+            aciklama.textContent = "Tüketiminiz güvenli sınırın (%100) üzerine çıktı. İlgili ayda 2. kademe fiyatlandırma devreye girebilir.";
+        } else {
+            ikon.textContent = "⚠️";
+            ikon.className = "popup-icon";
+            baslik.textContent = "Güvenli Tüketim %90 Sınırına Ulaştı!";
+            aciklama.textContent = "2. kademeye geçmemek için belirlenen maksimum güvenli tüketim limitinin %90'ına ulaştınız. Tüketiminizi dikkatli takip edin.";
+        }
+
+        document.getElementById('popupMevcutTuketim').innerText = `${toplamTuketim.toFixed(2)} m³`;
+        document.getElementById('popupMaksGuvenli').innerText = `${maksimumGuvenliTuketim.toFixed(2)} m³`;
+        document.getElementById('popupOran').innerText = oranMetni;
+
+        overlay.style.display = 'flex';
+        void overlay.offsetWidth;
+        overlay.classList.add('active');
+    }
+
+    function popupKapat() {
+        const overlay = document.getElementById('guvenliSinirPopup');
+        overlay.classList.remove('active');
+        setTimeout(() => {
+            if (!overlay.classList.contains('active')) {
+                overlay.style.display = 'none';
+            }
+        }, 250);
+    }
+
+    function popupDisinaTiklandi(event) {
+        if (event.target.id === 'guvenliSinirPopup') {
+            popupKapat();
+        }
+    }
+
+    function getGuncelKotalar() {
+        return varsayilanKotalar;
+    }
+
+    function ilkTarihDegisti() {
+        let val = document.getElementById('ilkOkumaTarihi').value;
+        localStorage.setItem('ilkOkumaTarihi', val);
+        guncelleSonOkumaVarsayilan();
+    }
+
+    function sonTarihDegisti() {
+        let val = document.getElementById('sonOkumaTarihi').value;
+        localStorage.setItem('sonOkumaTarihi', val);
+    }
+
+    function guncelleSonOkumaVarsayilan() {
+        let ilkTarihVal = document.getElementById('ilkOkumaTarihi').value;
+        if(!ilkTarihVal) return;
+        let parca = ilkTarihVal.split('-');
+        let d = new Date(parseInt(parca[0]), parseInt(parca[1]) - 1, parseInt(parca[2]) + 30); 
+        
+        let yil = d.getFullYear();
+        let ay = String(d.getMonth() + 1).padStart(2, '0');
+        let gun = String(d.getDate()).padStart(2, '0');
+        let sonTarihStr = `${yil}-${ay}-${gun}`;
+
+        document.getElementById('sonOkumaTarihi').value = sonTarihStr;
+        localStorage.setItem('sonOkumaTarihi', sonTarihStr);
+    }
+
+    function hesaplaVeGoster() {
+        let ilkTarihStr = document.getElementById('ilkOkumaTarihi').value;
+        let sonTarihStr = document.getElementById('sonOkumaTarihi').value;
+        if(!ilkTarihStr || !sonTarihStr) {
+            alert("Lütfen ilk ve son okuma tarihlerini seçiniz.");
+            return;
+        }
+
+        localStorage.setItem('sonOkumaTarihi', sonTarihStr);
+
+        let toplamTuketimInputVal = document.getElementById('toplamTuketimInput').value.replace(',', '.');
+        let toplamTuketim = yuvarla(parseFloat(toplamTuketimInputVal) || 0);
+        let istanbulKotalari = getGuncelKotalar();
+
+        let ilkParca = ilkTarihStr.split('-');
+        let baslangic = new Date(parseInt(ilkParca[0]), parseInt(ilkParca[1]) - 1, parseInt(ilkParca[2]));
+
+        let sonParca = sonTarihStr.split('-');
+        let bitis = new Date(parseInt(sonParca[0]), parseInt(sonParca[1]) - 1, parseInt(sonParca[2]));
+
+        let toplamGun = Math.round((bitis - baslangic) / (1000 * 60 * 60 * 24));
+        if (toplamGun < 1) toplamGun = 1;
+
+        let simdi = new Date();
+        let bugun = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate());
+        let gecenGun = Math.min(toplamGun, Math.max(1, Math.round((bugun - baslangic) / (1000 * 60 * 60 * 24))));
+
+        let fiyat1 = yuvarla(varsayilanFiyat1);
+        let fiyat2 = yuvarla(varsayilanFiyat2);
+
+        let ayGunDagilimi = {};
+        let iterTarih = new Date(baslangic);
+
+        for(let i = 0; i < toplamGun; i++) {
+            let m = iterTarih.getMonth() + 1;
+            ayGunDagilimi[m] = (ayGunDagilimi[m] || 0) + 1;
+            iterTarih.setDate(iterTarih.getDate() + 1);
+        }
+
+        let ayIsimleri = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+        let toplamHakEdilenKota = 0;
+        let aylikAnalizler = {};
+        let detayHTML = "<strong>📅 BOTAŞ KFU Esaslarına Göre Aylık Dağılım ve Kademe Analizi:</strong><br><br>";
+
+        let yil = baslangic.getFullYear();
+
+        for(let m in ayGunDagilimi) {
+            let gunSayisiDonemde = ayGunDagilimi[m];
+            let aylikKotaTam = istanbulKotalari[m] || 150;
+            let ayinToplamGunu = (m == 2 && ((yil % 4 === 0 && yil % 100 !== 0) || yil % 400 === 0)) ? 29 : (ayGunSayilari[m] || 30);
+            
+            let gunlukLimit = yuvarla(aylikKotaTam / ayinToplamGunu);
+            let donemeDusenKota = yuvarla(gunSayisiDonemde * gunlukLimit);
+            toplamHakEdilenKota = yuvarla(toplamHakEdilenKota + donemeDusenKota);
+
+            aylikAnalizler[m] = {
+                gunSayisiDonemde: gunSayisiDonemde,
+                ayinToplamGunu: ayinToplamGunu,
+                gunlukLimit: gunlukLimit.toFixed(2),
+                donemeDusenKota: donemeDusenKota,
+                tuketim: 0,
+                asildiMi: false
+            };
+        }
+
+        // Hiçbir ayda 2. kademeye geçilmeyecek şekilde dönem genelinde harcanabilecek MAKSİMUM toplam metreküp hesabı
+        let maksimumGuvenliTuketim = Infinity;
+        for(let m in aylikAnalizler) {
+            let a = aylikAnalizler[m];
+            let oran = a.gunSayisiDonemde / toplamGun;
+            if (oran > 0) {
+                let sinir = yuvarla(a.donemeDusenKota / oran);
+                if (sinir < maksimumGuvenliTuketim) {
+                    maksimumGuvenliTuketim = sinir;
+                }
+            }
+        }
+        if (maksimumGuvenliTuketim === Infinity) maksimumGuvenliTuketim = 0;
+        maksimumGuvenliTuketim = yuvarla(maksimumGuvenliTuketim);
+
+        let toplamTutar = 0;
+        let herhangiBirAyAsildiMi = false;
+
+        for(let m in aylikAnalizler) {
+            let oran = aylikAnalizler[m].gunSayisiDonemde / toplamGun;
+            let ayTuketimi = yuvarla(toplamTuketim * oran);
+            aylikAnalizler[m].tuketim = ayTuketimi;
+
+            if (ayTuketimi > aylikAnalizler[m].donemeDusenKota ||
+                (ayTuketimi === aylikAnalizler[m].donemeDusenKota && toplamTuketim > maksimumGuvenliTuketim)) {
+                aylikAnalizler[m].asildiMi = true;
+                herhangiBirAyAsildiMi = true;
+            }
+        }
+
+        for(let m in aylikAnalizler) {
+            let a = aylikAnalizler[m];
+            let ayTutar = 0;
+            let farkAciklamasi = "";
+
+            if (toplamTuketim === 0) {
+                ayTutar = 0;
+            } else if (!a.asildiMi) {
+                ayTutar = yuvarla(a.tuketim * fiyat1);
+            } else {
+                ayTutar = yuvarla(a.tuketim * fiyat2);
+                let ayTutarEger1KademedeKalsaydi = yuvarla(a.tuketim * fiyat1);
+                let fazladanOdenenFark = yuvarla(ayTutar - ayTutarEger1KademedeKalsaydi);
+                farkAciklamasi = ` <span style="color:var(--danger); font-weight:600;">(2. kademeye geçildiği için +${fazladanOdenenFark.toFixed(2)} TL fark)</span>`;
+            }
+            toplamTutar = yuvarla(toplamTutar + ayTutar);
+
+            let durumStil = a.asildiMi ? `<span style="color:var(--danger); font-weight:bold;">Aşıldı (2. Kademe: ${fiyat2.toFixed(2)} TL)${farkAciklamasi}</span>` : `<span style="color:var(--success); font-weight:bold;">Güvenli (1. Kademe: ${fiyat1.toFixed(2)} TL)</span>`;
+            if (toplamTuketim === 0) durumStil = `<span style="color:var(--text-muted);">Tüketim Bekleniyor</span>`;
+
+            detayHTML += `• <b>${ayIsimleri[m]}</b> (${a.gunSayisiDonemde}/${a.ayinToplamGunu} gün): Tüketim: <b>${a.tuketim.toFixed(2)} m³</b> / Limit: <b>${a.donemeDusenKota.toFixed(2)} m³</b> — Tutar: <b>${ayTutar.toFixed(2)} TL</b> — Durum: ${durumStil}<br>`;
+        }
+
+        let kuralNotuMetni = "";
+        if (toplamTuketim === 0) {
+            kuralNotuMetni = `ℹ️ <b>Bilgi:</b> ${toplamGun} günlük dönem için toplam hak edilen kota <b>${toplamHakEdilenKota.toFixed(2)} m³</b>'tür. 2. kademeye hiç düşmemek için bu dönemde toplam tüketiminizi en fazla <b>${maksimumGuvenliTuketim.toFixed(2)} m³</b> ile sınırlandırmalısınız.`;
+        } else if (!herhangiBirAyAsildiMi) {
+            kuralNotuMetni = `ℹ️ <b>BOTAŞ KFU Notu:</b> Tüketiminiz döneme ait hiçbir ayın kota limitini aşmamıştır. Tüm aylar 1. kademe (${fiyat1.toFixed(2)} TL) üzerinden hesaplanmıştır.`;
+        } else {
+            kuralNotuMetni = `🚨 <b>BOTAŞ KFU Notu:</b> Dönem içerisindeki en az bir ayda tüketim limiti aşıldığı için, ilgili ayın/ayların <b>tüketiminin tamamı</b> 2. kademe (${fiyat2.toFixed(2)} TL) üzerinden fiyatlandırılmıştır.`;
+        }
+
+        let sonucKarti = document.getElementById('sonucKarti');
+        sonucKarti.style.display = 'block';
+        void sonucKarti.offsetHeight;
+
+        document.getElementById('gecenGun').innerText = gecenGun + " / " + toplamGun + " Gün";
+        document.getElementById('toplamTuketim').innerText = toplamTuketim.toFixed(2) + " m³";
+        document.getElementById('maksGuvenliTuketim').innerText = maksimumGuvenliTuketim.toFixed(2) + " m³";
+        document.getElementById('tahminiTutar').innerText = toplamTutar.toFixed(2) + " TL";
+
+        let yuzde = toplamHakEdilenKota > 0 ? (toplamTuketim / toplamHakEdilenKota) * 100 : 0;
+        let gostergeYuzde = yuzde.toFixed(1);
+        let barGenislikGenel = Math.min(100, yuzde);
+        
+        document.getElementById('genelBasitGosterge').innerText = `${toplamTuketim.toFixed(2)} / ${toplamHakEdilenKota.toFixed(2)} m³ (%${gostergeYuzde})`;
+        
+        let progressBar = document.getElementById('progressBar');
+        progressBar.style.transition = 'none';
+        progressBar.style.width = barGenislikGenel + "%";
+        void progressBar.offsetWidth;
+        progressBar.style.transition = 'width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease';
+        progressBar.style.backgroundColor = yuzde > 100 ? "var(--danger)" : "var(--success)";
+
+        let hedefGunluk = yuvarla(toplamHakEdilenKota / toplamGun);
+        let harcananGunluk = gecenGun > 0 ? yuvarla(toplamTuketim / gecenGun) : 0;
+        
+        let gunlukYuzde = hedefGunluk > 0 ? (harcananGunluk / hedefGunluk) * 100 : 0;
+        let gunlukGostergeYuzde = gunlukYuzde.toFixed(1);
+        let barGenislikGunluk = Math.min(100, gunlukYuzde);
+
+        let gunlukBarColor = "var(--primary)";
+        if (toplamTuketim === 0) {
+            barGenislikGunluk = 0;
+        } else if (harcananGunluk > hedefGunluk) {
+            gunlukBarColor = "var(--danger)";
+        } else {
+            gunlukBarColor = "var(--success)";
+        }
+
+        document.getElementById('gunlukBasitGosterge').innerText = `${harcananGunluk.toFixed(2)} / ${hedefGunluk.toFixed(2)} m³ (%${gunlukGostergeYuzde})`;
+        
+        let gunlukProgressBar = document.getElementById('gunlukProgressBar');
+        gunlukProgressBar.style.transition = 'none';
+        gunlukProgressBar.style.width = barGenislikGunluk + "%";
+        void gunlukProgressBar.offsetWidth;
+        gunlukProgressBar.style.transition = 'width 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease';
+        gunlukProgressBar.style.backgroundColor = gunlukBarColor;
+
+        let durumDiv = document.getElementById('durumMesaji');
+        if (toplamTuketim === 0) {
+            durumDiv.innerHTML = `<div class="status-badge" style="background-color: var(--stat-bg); color: var(--text-main); border: 1px solid var(--border-color);"><span>⏳ Tüketim Değeri Bekleniyor...</span></div>`;
+        } else if(!herhangiBirAyAsildiMi) {
+            durumDiv.innerHTML = `<div class="status-badge status-safe"><span>✅ Güvenli Bölgedesiniz (Hiçbir Ayda Kota Aşılmadı)</span></div>`;
+        } else {
+            durumDiv.innerHTML = `<div class="status-badge status-danger"><span>🚨 Aylık Kota Sınırı Aşıldı! Aşan Ayın Tüketimi 2. Kademeye Döndü</span></div>`;
+        }
+
+        document.getElementById('aylikDetaylar').innerHTML = detayHTML;
+        document.getElementById('kuralNotu').innerHTML = kuralNotuMetni;
+
+        // Güvenli tüketim %90 sınırına ulaşıldığında pop-up uyarı aç
+        if (toplamTuketim > 0 && maksimumGuvenliTuketim > 0) {
+            let guvenliOran = (toplamTuketim / maksimumGuvenliTuketim) * 100;
+            if (guvenliOran >= 90) {
+                popupAc(toplamTuketim, maksimumGuvenliTuketim, guvenliOran);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
